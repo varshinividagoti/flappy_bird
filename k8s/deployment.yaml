@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flappy-deploy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: flappy
+  template:
+    metadata:
+      labels:
+        app: flappy
+    spec:
+      containers:
+      - name: flappy
+        image: yourdockerhubuser/flappy:latest   # CHANGE THIS
+        imagePullPolicy: Always
+        env:
+        - name: DB_PATH
+          value: /data/users.db
+        ports:
+        - containerPort: 6080   # noVNC web UI
+        - containerPort: 5900   # VNC (optional)
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: flappy-pvc
